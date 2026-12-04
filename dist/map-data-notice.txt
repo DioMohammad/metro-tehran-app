@@ -1,0 +1,39 @@
+Tehran Metro Map — Data Attribution
+
+Contains station coordinates from Tehran Metro Graph Data by Mostafa Kheibary
+and contributors, available under the Open Database License (ODbL 1.0).
+
+Database: https://mostafa-kheibary.github.io/tehran-metro-data/
+Source revision: 28090dd (data/stations.json)
+License: https://opendatacommons.org/licenses/odbl/1-0/
+
+Projected station geometry is provided under the ODbL 1.0 in map-geometry.mjs.
+The app renders its own vector layout from these coordinates and line connections.
+This notice applies to the map data.
+
+Geographic metro layer
+----------------------
+Data file: metro-network.geojson (available alongside this notice).
+License: Open Database License 1.0 (ODbL)
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Station coordinates are taken from the Tehran Metro Graph Data revision above.
+Track curves contain data from © OpenStreetMap contributors:
+https://www.openstreetmap.org/copyright
+
+OpenStreetMap metro route relations used, grouped by line (ID/version):
+1: 7735255/26, 19967673/9, 6151834/22, 7832313/14
+2: 7832324/38, 2431321/51
+3: 7770933/31, 5366249/48
+4: 7705668/28, 443307/59, 7726963/5, 7683584/6
+5: 7735261/34, 443301/82
+6: 5697303/58, 9468295/35
+7: 7705643/46, 7429356/46
+
+The line geometry includes short connections between station marker positions
+and mapped tracks. Dashed metro segments interpolate between stations where
+a continuous nearby rail path could not be matched reliably.
+
+Online basemap: OpenFreeMap and OpenMapTiles, using OpenStreetMap data.
+https://openfreemap.org/
+https://openmaptiles.org/

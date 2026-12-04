@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3f6">
+  <script src="./theme.js"></script>
+  <meta name="description" content="مسیرهای متروی تهران را بر اساس زمان سفر، تعداد تعویض خط و تعداد توقف مقایسه کنید.">
+  <title>مسیریاب متروی تهران</title>
+  <link rel="preload" href="./fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/maplibre/maplibre-gl.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span>متروی تهران</span>
+      </div>
+      <div class="masthead-controls">
+        <div class="time-context">
+          <span class="clock" aria-hidden="true"></span>
+          <span id="current-time">به وقت تهران</span>
+        </div>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="تم تاریک" aria-pressed="false" hidden>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <canvas id="rail-art" width="510" height="270" aria-hidden="true"></canvas>
+        <div class="hero-copy">
+          <h1 id="page-title">مسیرت را با مترو<br>پیدا کن</h1>
+          <p>مسیرها را بر اساس زمان سفر، تعداد تعویض خط و تعداد توقف مقایسه کن.</p>
+        </div>
+      </section>
+
+      <form class="journey-form" id="journey-form">
+        <div class="field">
+          <label for="origin"><span class="origin-dot" aria-hidden="true"></span> ایستگاه مبدا</label>
+          <div class="select-wrap">
+            <input id="origin" class="station-input" type="text" role="combobox"
+              aria-expanded="false" aria-autocomplete="list" aria-controls="origin-stations"
+              placeholder="جست‌وجوی ایستگاه مبدا" autocomplete="off" spellcheck="false" required disabled>
+            <div class="station-popup" hidden>
+              <ul id="origin-stations" class="station-options" role="listbox" aria-label="ایستگاه‌های مبدا"></ul>
+              <p class="station-empty" role="status" hidden>ایستگاهی پیدا نشد.</p>
+            </div>
+          </div>
+        </div>
+        <button id="swap-stations" class="swap-stations" type="button" aria-label="جابه‌جایی مبدا و مقصد" disabled>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>
+          </svg>
+        </button>
+        <div class="field">
+          <label for="destination"><span class="destination-dot" aria-hidden="true"></span> ایستگاه مقصد</label>
+          <div class="select-wrap">
+            <input id="destination" class="station-input" type="text" role="combobox"
+              aria-expanded="false" aria-autocomplete="list" aria-controls="destination-stations"
+              placeholder="جست‌وجوی ایستگاه مقصد" autocomplete="off" spellcheck="false" required disabled>
+            <div class="station-popup" hidden>
+              <ul id="destination-stations" class="station-options" role="listbox" aria-label="ایستگاه‌های مقصد"></ul>
+              <p class="station-empty" role="status" hidden>ایستگاهی پیدا نشد.</p>
+            </div>
+          </div>
+        </div>
+        <button id="submit" class="submit" type="submit" disabled>نمایش مسیرها</button>
+        <div class="departure-settings">
+          <div class="departure-toolbar">
+            <button id="departure-toggle" class="departure-toggle" type="button"
+              aria-expanded="false" aria-controls="departure-fields" disabled>تنظیم زمان سفر</button>
+            <p id="departure-summary" class="departure-summary">حرکت از همین حالا</p>
+          </div>
+          <fieldset id="departure-fields" class="departure-fields" hidden disabled>
+            <legend>زمان سفر به وقت تهران</legend>
+            <div class="departure-options" role="group" aria-label="مبنای محاسبه">
+              <label><input id="depart-after" type="radio" name="travel-mode" value="depart" checked> حرکت از ساعت</label>
+              <label><input id="arrive-by" type="radio" name="travel-mode" value="arrive"> رسیدن تا ساعت</label>
+            </div>
+            <div class="departure-options" role="group" aria-label="برنامه حرکت">
+              <label><input type="radio" name="departure-day" value="6" required> شنبه تا چهارشنبه</label>
+              <label><input type="radio" name="departure-day" value="4"> پنجشنبه</label>
+              <label><input type="radio" name="departure-day" value="5"> جمعه و تعطیلات رسمی</label>
+            </div>
+            <div class="departure-inputs">
+              <div>
+                <label id="departure-hour-label" for="departure-hour">ساعت حرکت</label>
+                <div class="time-stepper" dir="ltr">
+                  <button type="button" data-step="-1" aria-label="یک ساعت کمتر">−</button>
+                  <input id="departure-hour" type="number" inputmode="numeric" min="0" max="23" required>
+                  <button type="button" data-step="1" aria-label="یک ساعت بیشتر">+</button>
+                </div>
+              </div>
+              <div>
+                <label for="departure-minute">دقیقه</label>
+                <div class="time-stepper" dir="ltr">
+                  <button type="button" data-step="-1" aria-label="یک دقیقه کمتر">−</button>
+                  <input id="departure-minute" type="number" inputmode="numeric" min="0" max="59" required>
+                  <button type="button" data-step="1" aria-label="یک دقیقه بیشتر">+</button>
+                </div>
+              </div>
+            </div>
+            <button id="departure-reset" class="departure-toggle departure-reset" type="button">بازگشت به همین حالا</button>
+          </fieldset>
+        </div>
+        <p id="form-message" class="form-message" role="status" hidden></p>
+      </form>
+
+      <section class="results" id="results" aria-labelledby="results-title" hidden>
+        <div class="results-heading">
+          <h2 id="results-title" tabindex="-1">مسیرهای پیشنهادی</h2>
+          <div class="results-meta">
+            <p id="results-context"></p>
+            <div class="select-wrap route-picker">
+              <select id="result-route-choice" aria-label="انتخاب مسیر برای مقایسه"></select>
+            </div>
+          </div>
+        </div>
+        <p id="next-day" class="result-note" hidden>برای امروز سفر کاملی در جدول حرکت پیدا نشد. این مسیرها با سرویس فردا محاسبه شده‌اند.</p>
+        <div class="route-grid" id="route-grid"></div>
+      </section>
+
+      <section class="map-panel" id="route-map" aria-labelledby="map-title">
+        <div class="map-header">
+          <h2 id="map-title">نقشهٔ متروی تهران و البرز</h2>
+          <div class="map-zoom map-view-choice" role="group" aria-label="نوع نقشه">
+            <button type="button" id="map-geographic-choice" aria-pressed="true" aria-controls="map-geographic" disabled>جغرافیایی</button>
+            <button type="button" id="map-schematic-choice" aria-pressed="false" aria-controls="map-viewport" disabled>شماتیک</button>
+          </div>
+        </div>
+        <div class="map-tools">
+          <p id="map-summary" role="status">شبکهٔ مترو</p>
+          <div class="map-zoom" role="group" aria-label="بزرگ‌نمایی نقشه" dir="ltr">
+            <button type="button" id="map-zoom-out" aria-label="کوچک‌نمایی نقشه">−</button>
+            <button type="button" id="map-zoom-reset" aria-label="نمایش کل نقشه">نمای کامل</button>
+            <button type="button" id="map-zoom-in" aria-label="بزرگ‌نمایی نقشه">+</button>
+          </div>
+        </div>
+        <p id="map-geographic-status" class="map-load-status" role="status">در حال بارگیری نقشهٔ جغرافیایی…</p>
+        <div id="map-geographic" class="geo-map" dir="ltr" role="region" aria-label="نقشهٔ جغرافیایی متروی تهران و البرز"></div>
+        <div class="map-viewport" id="map-viewport" hidden tabindex="0" role="region" aria-label="نقشه قابل پیمایش متروی تهران">
+          <div class="map-sheet" id="map-sheet">
+            <svg id="map-overlay" viewBox="0 0 1600 1080" role="img" aria-labelledby="map-art-title">
+              <title id="map-art-title">نقشه شماتیک هفت خط متروی تهران و مسیر انتخاب‌شده</title>
+            </svg>
+          </div>
+        </div>
+        <ul class="map-legend" aria-label="راهنمای نشانگرهای مسیر">
+          <li><span class="map-key map-start" aria-hidden="true"></span> مبدا</li>
+          <li><span class="map-key map-transfer" aria-hidden="true"></span> تعویض قطار</li>
+          <li><span class="map-key map-end" aria-hidden="true"></span> مقصد</li>
+          <li id="map-approximate-key"><span class="map-approximate-line" aria-hidden="true"></span> قطعهٔ تقریبی</li>
+        </ul>
+        <div class="map-data">
+          <ul id="map-lines" class="map-legend" aria-label="راهنمای رنگ خطوط"></ul>
+          <div class="map-credits">
+            <span id="map-basemap-credit" hidden><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · </span><a id="map-osm-credit" href="https://www.openstreetmap.org/copyright" hidden>© مشارکت‌کنندگان OpenStreetMap</a>
+            <a href="./map-data-notice.txt">منابع و مجوز داده</a>
+            <a href="./metro-network.geojson" download>دادهٔ مترو</a>
+          </div>
+        </div>
+      </section>
+      <noscript><p class="form-message">برای محاسبه مسیر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
+    </main>
+
+    <footer>
+      <p>زمان‌ها بر اساس جدول حرکت و ۵ دقیقه برای هر جابه‌جایی بین قطارها برآورد می‌شوند.</p>
+      <ul class="project-credits">
+        <li>پروژه‌ای از <a href="https://t.me/kavosh_gar">کاوشگر</a></li>
+        <li><a href="mailto:feedback@example.invalid">گزارش خطا و پیشنهاد</a></li>
+      </ul>
+    </footer>
+  </div>
+</body>
+</html>
