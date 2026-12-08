@@ -2,7 +2,7 @@
 
 # مترو تهران و البرز
 
-مبدأ و مقصدت رو انتخاب کن و مسیر سفرت با مترو رو پیدا کن. اگر چند مسیر پیشنهاد شد، می‌تونی **سریع‌ترین مسیر**، **مسیر با کمترین تعویض قطار** یا **مسیر با کمترین تعداد ایستگاه** رو انتخاب کنی.
+مبدأ و مقصدت رو انتخاب کن و مسیر سفرت با مترو رو پیدا کن. می‌تونی **سریع‌ترین مسیر**، **مسیر با کمترین تعویض خط** یا **مسیر با کمترین تعداد ایستگاه** رو انتخاب کنی.
 
 ### چطور مسیر پیدا کنم؟
 
@@ -20,7 +20,7 @@
 
 # Tehran and Alborz Metro
 
-Choose your starting station and destination to plan your metro trip. When several routes are available, compare the **fastest route**, the route with the **fewest transfers**, and the route with the **fewest stops**.
+Choose your starting station and destination to plan your metro trip. compare the **fastest route**, the route with the **fewest transfers**, and the route with the **fewest stops**.
 
 ### How to find a route
 
