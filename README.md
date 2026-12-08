@@ -12,7 +12,7 @@
 
 زمان سفر بر اساس جدول حرکت قطارها برآورد می‌شه.
 
-ساختهٔ **DioMohammad** · پروژه‌ای از [کاوشگر](https://t.me/kavosh_gar)
+پروژه‌ای از [کاوشگر](https://t.me/kavosh_gar)
 
 </div>
 
@@ -30,4 +30,4 @@ Choose your starting station and destination to plan your metro trip. compare th
 
 Travel times are estimates based on the train timetable.
 
-Created by **DioMohammad** · A [Kavoshgar](https://t.me/kavosh_gar) project
+A [Kavoshgar](https://t.me/kavosh_gar) project
