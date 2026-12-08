@@ -1,2 +1,0 @@
-# Required only to regenerate dist/timetable.json.
-xlrd==2.0.2
