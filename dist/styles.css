@@ -22,7 +22,6 @@
   --line: #d6e0e5;
   --surface: #fff;
   --surface-soft: #f7fafb;
-  --surface-map: #f3f8fa;
   --surface-tint: #f3f8f7;
   --hover-tint: #e4f2ee;
   --selected-tint: #def4ec;
@@ -33,9 +32,6 @@
   --error: #9c322b;
   --link-tone: #155249;
   --selected-border: #94bab2;
-  --map-grid: #cedde7;
-  --map-label: #314b58;
-  --map-outline: #152f3b;
   --map-marker-border: #fff;
   --map-start: #007654;
   --map-transfer: #152f3b;
@@ -55,7 +51,6 @@
   --line: #3c515c;
   --surface: #182932;
   --surface-soft: #20333e;
-  --surface-map: #14232b;
   --surface-tint: #203737;
   --hover-tint: #2b4947;
   --selected-tint: #24463f;
@@ -66,9 +61,6 @@
   --error: #ffaba2;
   --link-tone: #c3f2e5;
   --selected-border: #629b8d;
-  --map-grid: #2c3f49;
-  --map-label: #bfd0d8;
-  --map-outline: #d6e4ea;
   --map-marker-border: #16272f;
   --map-start: #77ceb0;
   --map-transfer: #d6e4ea;
@@ -400,7 +392,7 @@ footer {
   border-radius: 19px;
   background: var(--surface);
 }
-.map-header, .map-tools {
+.map-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -409,45 +401,19 @@ footer {
 }
 .map-tools { margin-block: 13px 10px; }
 .map-tools p { font-size: .9rem; color: var(--muted); }
-.map-zoom { display: flex; flex-wrap: wrap; gap: 5px; }
-.map-zoom button {
+.map-overview {
   min-height: 38px;
-  padding-inline: 10px;
+  padding-inline: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-soft);
   color: var(--ink);
   font-size: .88rem;
 }
-.map-zoom button { min-width: 38px; }
-.map-viewport {
-  direction: ltr;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface-map);
+.map-overview:hover:not(:disabled) {
+  border-color: var(--selected-border);
+  background: var(--hover-tint);
 }
-.map-viewport.map-zoomed { max-height: 72vh; }
-.map-sheet { position: relative; width: 100%; }
-.map-sheet svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  background-image: radial-gradient(circle, var(--map-grid) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-.map-network-line { fill: none; stroke-width: 7; opacity: .44; stroke-linecap: round; stroke-linejoin: round; }
-.map-network-stop { fill: var(--surface); stroke-width: 2; }
-.map-label {
-  fill: var(--map-label);
-  stroke: var(--surface-map);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  paint-order: stroke;
-  font-weight: 650;
-  pointer-events: none;
-}
-.map-label-active { fill: var(--ink); font-weight: 850; }
 .map-data {
   display: flex;
   justify-content: space-between;
@@ -458,25 +424,14 @@ footer {
   border-top: 1px solid var(--line);
 }
 .map-data a { color: var(--muted); font-size: .8rem; text-decoration: underline; }
-.map-track-border, .map-track-color { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.map-track-border { stroke: var(--map-outline); stroke-width: 13; }
-.map-track-color { stroke-width: 8; }
-.map-marker { stroke: var(--map-marker-border); stroke-width: 5; filter: drop-shadow(0 1px 3px #152f3b); }
-.map-stop { fill: var(--surface); stroke: var(--map-outline); stroke-width: 2; }
-.map-start { fill: var(--map-start); background: var(--map-start); }
-.map-transfer { fill: var(--map-transfer); background: var(--map-transfer); }
-.map-end { fill: var(--map-end); background: var(--map-end); }
+.map-start { background: var(--map-start); }
+.map-transfer { background: var(--map-transfer); }
+.map-end { background: var(--map-end); }
 .map-legend { display: flex; flex-wrap: wrap; gap: 5px 16px; list-style: none; padding: 0; margin: 11px 0 0; font-size: .85rem; color: var(--muted); }
 .map-legend li { display: flex; align-items: center; gap: 6px; }
 .map-key { width: 10px; height: 10px; border-radius: 50%; }
 .map-key.map-transfer { border-radius: 2px; transform: rotate(45deg); }
 
-.map-view-choice button[aria-pressed="true"] {
-  background: var(--notice-tint);
-  border-color: var(--selected-border);
-  color: var(--link-tone);
-  font-weight: 750;
-}
 .map-load-status {
   margin: 0 0 9px;
   color: var(--muted);
@@ -542,7 +497,3 @@ footer {
 .theme-toggle svg { width: 20px; height: 20px; }
 .theme-icon-sun, :root[data-theme="dark"] .theme-icon-moon { display: none; }
 :root[data-theme="dark"] .theme-icon-sun { display: block; }
-
-:root[data-theme="dark"] :is(.map-network-line, .map-network-stop, .map-track-color) {
-  filter: brightness(1.45);
-}

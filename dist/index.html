@@ -138,33 +138,18 @@
       <section class="map-panel" id="route-map" aria-labelledby="map-title">
         <div class="map-header">
           <h2 id="map-title">نقشهٔ متروی تهران و البرز</h2>
-          <div class="map-zoom map-view-choice" role="group" aria-label="نوع نقشه">
-            <button type="button" id="map-geographic-choice" aria-pressed="true" aria-controls="map-geographic" disabled>جغرافیایی</button>
-            <button type="button" id="map-schematic-choice" aria-pressed="false" aria-controls="map-viewport" disabled>شماتیک</button>
-          </div>
+          <button type="button" class="map-overview" id="map-overview" aria-controls="map-geographic" disabled>نمای کلی</button>
         </div>
         <div class="map-tools">
           <p id="map-summary" role="status">شبکهٔ مترو</p>
-          <div class="map-zoom" role="group" aria-label="بزرگ‌نمایی نقشه" dir="ltr">
-            <button type="button" id="map-zoom-out" aria-label="کوچک‌نمایی نقشه">−</button>
-            <button type="button" id="map-zoom-reset" aria-label="نمایش کل نقشه">نمای کامل</button>
-            <button type="button" id="map-zoom-in" aria-label="بزرگ‌نمایی نقشه">+</button>
-          </div>
         </div>
         <p id="map-geographic-status" class="map-load-status" role="status">در حال بارگیری نقشهٔ جغرافیایی…</p>
         <div id="map-geographic" class="geo-map" dir="ltr" role="region" aria-label="نقشهٔ جغرافیایی متروی تهران و البرز"></div>
-        <div class="map-viewport" id="map-viewport" hidden tabindex="0" role="region" aria-label="نقشه قابل پیمایش متروی تهران">
-          <div class="map-sheet" id="map-sheet">
-            <svg id="map-overlay" viewBox="0 0 1600 1080" role="img" aria-labelledby="map-art-title">
-              <title id="map-art-title">نقشه شماتیک هفت خط متروی تهران و مسیر انتخاب‌شده</title>
-            </svg>
-          </div>
-        </div>
         <ul class="map-legend" aria-label="راهنمای نشانگرهای مسیر">
           <li><span class="map-key map-start" aria-hidden="true"></span> مبدا</li>
           <li><span class="map-key map-transfer" aria-hidden="true"></span> تعویض قطار</li>
           <li><span class="map-key map-end" aria-hidden="true"></span> مقصد</li>
-          <li id="map-approximate-key"><span class="map-approximate-line" aria-hidden="true"></span> قطعهٔ تقریبی</li>
+          <li id="map-approximate-key" hidden><span class="map-approximate-line" aria-hidden="true"></span> قطعهٔ تقریبی</li>
         </ul>
         <div class="map-data">
           <ul id="map-lines" class="map-legend" aria-label="راهنمای رنگ خطوط"></ul>

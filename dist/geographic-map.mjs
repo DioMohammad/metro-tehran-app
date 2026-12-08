@@ -9,7 +9,10 @@ const palettes = {
   dark: { background: "#101b22", dot: "#182932", dotBorder: "#d0dde4", outline: "#14222b", text: "#e9f1f4", halo: "#101b22" },
 };
 const currentTheme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-const regionBounds = [[49.8, 34.8], [53.35, 36.55]];
+const overviewOptions = { padding: 28 };
+// Regional frame from the west of Saveh to the east of Varamin and north of Nazarabad.
+const regionBounds = [[50.20, 34.88], [51.95, 36.14]];
+const worldSizeAtZoomZero = 512;
 const lineLayout = { "line-cap": "round", "line-join": "round" };
 const collection = (features = []) => ({ type: "FeatureCollection", features });
 const edgeKey = (line, a, b) => `${line}:${Math.min(a, b)}:${Math.max(a, b)}`;
@@ -146,6 +149,7 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
 
   const fullExtent = new gl.LngLatBounds();
   for (const station of network.stations) fullExtent.extend(station.geometry.coordinates);
+  const regionExtent = new gl.LngLatBounds(regionBounds).extend(fullExtent);
 
   function styleFor(route, background) {
     const base = background ?? blankStyle(palettes[theme].background);
@@ -165,12 +169,13 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
 
   const map = new gl.Map({
     container, style: styleFor(state.route, null), bounds: fullExtent,
-    fitBoundsOptions: { padding: 28 }, maxBounds: regionBounds, maxZoom: 17,
+    fitBoundsOptions: overviewOptions, maxZoom: 17,
     attributionControl: false, renderWorldCopies: false,
-    dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: false,
+    dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: true,
   });
   map.touchZoomRotate.disableRotation();
   map.getCanvas().setAttribute("aria-label", "نقشهٔ جغرافیایی متروی تهران و البرز");
+  let overview;
   let markers = [];
   let online = false;
   let ready = false;
@@ -217,7 +222,7 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
   }
 
   function redraw(fit) {
-    if (!ready || container.hidden) return;
+    if (!ready) return;
     const route = state.route;
     const { data, markers: routeMarkers } = network.select(route);
     map.getSource("metro-route").setData(data);
@@ -252,9 +257,35 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
     pending = false;
   }
 
-  function reset() {
-    map.fitBounds(fullExtent, { padding: 28, duration: 0 });
+  function updateCameraLimits() {
+    const networkCamera = map.cameraForBounds(fullExtent, overviewOptions);
+    const regionalCamera = map.cameraForBounds(regionExtent);
+    if (!networkCamera || !regionalCamera) return;
+
+    const center = gl.MercatorCoordinate.fromLngLat(regionalCamera.center);
+    const worldSize = worldSizeAtZoomZero * 2 ** regionalCamera.zoom;
+    const halfWidth = container.clientWidth / (2 * worldSize);
+    const halfHeight = container.clientHeight / (2 * worldSize);
+    const southwest = new gl.MercatorCoordinate(center.x - halfWidth, center.y + halfHeight).toLngLat();
+    const northeast = new gl.MercatorCoordinate(center.x + halfWidth, center.y - halfHeight).toLngLat();
+    map.setMaxBounds([southwest, northeast]);
+    map.setMinZoom(regionalCamera.zoom);
+    overview = networkCamera;
   }
+
+  function reset() {
+    if (overview) map.jumpTo({ ...overview, pitch: 0 });
+  }
+
+  updateCameraLimits();
+  map.on("resize", updateCameraLimits);
+
+  map.getCanvas().addEventListener("keydown", event => {
+    if (event.key === "0" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      reset();
+    }
+  });
 
   map.on("error", event => {
     if (!online || !["openmaptiles", "ne2_shaded"].includes(event.sourceId)) return;
@@ -276,16 +307,11 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
   loadBasemap();
 
   return {
+    hasApproximateTracks: network.data.features.some(feature => feature.properties.geometrySource === "approximate"),
     render() {
       pending = true;
       redraw(true);
     },
-    show() {
-      map.resize();
-      if (pending) redraw(true);
-    },
-    zoomIn: () => map.zoomIn(),
-    zoomOut: () => map.zoomOut(),
     reset,
   };
 }
