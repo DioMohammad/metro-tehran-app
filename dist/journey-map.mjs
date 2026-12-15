@@ -75,7 +75,7 @@ function updateControls() {
     byId(`${kind}-address`).disabled = !mapAvailable;
     byId(`${kind}-field`).toggleAttribute("data-map-target", activePoint === kind);
   }
-  position.disabled = !mapAvailable || locating || !navigator.geolocation;
+  position.disabled = !mapAvailable || locating;
   const hasPointInput = Object.keys(pointLabels).some(kind => points[kind] || addressPickers[kind].getValue().text);
   swapPoints.disabled = !mapAvailable || !hasPointInput;
   resetPoints.disabled = !mapAvailable || (!hasPointInput && !locating);
@@ -333,23 +333,72 @@ swapPoints.addEventListener("click", () => {
     : "مبدأ و مقصد جابه‌جا شدند. مسیر را دوباره پیدا کنید.");
 });
 
-position.addEventListener("click", () => {
+function readDevicePosition(options) {
+  return new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, options);
+  });
+}
+
+position.addEventListener("click", async () => {
+  if (panelContent.hidden) setPanelExpanded(true);
+  activePoint = "origin";
+  if (!globalThis.isSecureContext || !navigator.geolocation) {
+    updateControls();
+    setStatus("دریافت موقعیت در این مرورگر در دسترس نیست. صفحه را با HTTPS در مرورگر گوشی باز کنید یا مبدأ را روی نقشه انتخاب کنید.", true);
+    return;
+  }
+
   const revision = ++locationRevision;
   locating = true;
   updateControls();
-  setStatus("در حال دریافت موقعیت…");
-  navigator.geolocation.getCurrentPosition(({ coords }) => {
-    if (revision !== locationRevision) return;
-    locating = false;
-    const coordinate = [coords.longitude, coords.latitude];
-    if (setPoint("origin", coordinate)) showPoint(coordinate);
-    updateControls();
-  }, () => {
-    if (revision !== locationRevision) return;
-    locating = false;
-    updateControls();
-    setStatus("موقعیت دریافت نشد. مبدا را روی نقشه انتخاب کنید.", true);
-  }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 30_000 });
+
+  let approximate;
+  let failure;
+  for (const precise of [false, true]) {
+    setStatus(precise ? "در حال تلاش دوباره برای دریافت موقعیت دقیق…" : "در حال دریافت موقعیت…");
+    try {
+      const { coords } = await readDevicePosition({
+        enableHighAccuracy: precise,
+        timeout: precise ? 18_000 : 7_000,
+        maximumAge: precise ? 0 : 30_000,
+      });
+      if (revision !== locationRevision) return;
+
+      const coordinate = [coords.longitude, coords.latitude];
+      if (coords.accuracy <= 120) {
+        locating = false;
+        if (inBounds(coordinate)) {
+          setPoint("origin", coordinate);
+          showPoint(coordinate);
+        } else {
+          updateControls();
+          setStatus("موقعیت شما خارج از محدودهٔ نقشهٔ تهران و البرز است. می‌توانید مبدأ را روی نقشه انتخاب کنید.", true);
+        }
+        return;
+      }
+
+      if (inBounds(coordinate) && coords.accuracy < (approximate?.accuracy ?? Infinity)) {
+        approximate = { coordinate, accuracy: coords.accuracy };
+      }
+    } catch (error) {
+      if (revision !== locationRevision) return;
+      failure = error;
+      if (error.code === 1) break;
+    }
+  }
+
+  locating = false;
+  updateControls();
+  if (failure?.code === 1) {
+    setStatus("اجازهٔ دسترسی به موقعیت داده نشده. در تنظیمات مرورگر، دسترسی موقعیت این سایت را فعال کنید.", true);
+  } else if (approximate) {
+    if (approximate.accuracy <= 500) showPoint(approximate.coordinate);
+    setStatus("دقت موقعیت برای انتخاب مبدأ کافی نیست. موقعیت دقیق گوشی را فعال کنید یا مبدأ را روی نقشه انتخاب کنید.", true);
+  } else if (failure?.code === 3) {
+    setStatus("دریافت موقعیت بیش از حد طول کشید. دوباره تلاش کنید یا مبدأ را روی نقشه انتخاب کنید.", true);
+  } else {
+    setStatus("گوشی موقعیت قابل‌استفاده‌ای برنگرداند. روشن بودن موقعیت مکانی گوشی را بررسی کنید یا مبدأ را روی نقشه انتخاب کنید.", true);
+  }
 });
 
 function timeChanged() {
