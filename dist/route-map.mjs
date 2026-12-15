@@ -7,8 +7,8 @@ export function setupRouteMap(stations, colors) {
   const geographicViewport = panel.querySelector("#map-geographic");
   const overview = panel.querySelector("#map-overview");
   const status = panel.querySelector("#map-geographic-status");
-  const basemapCredit = panel.querySelector("#map-basemap-credit");
-  const osmCredit = panel.querySelector("#map-osm-credit");
+  const attribution = panel.querySelector("#map-attribution");
+  const tileAttribution = panel.querySelector("#map-tiles-attribution");
   const approximateKey = panel.querySelector("#map-approximate-key");
   const lineLegend = panel.querySelector("#map-lines");
   for (let line = 1; line < colors.length; line++) {
@@ -32,10 +32,10 @@ export function setupRouteMap(stations, colors) {
     onStatus({ online, ready, loading }) {
       geographicReady = ready;
       overview.disabled = !geographic || !ready;
-      basemapCredit.hidden = !online;
-      osmCredit.hidden = false;
-      status.textContent = loading ? "در حال بارگیری نقشهٔ زمینه…"
-        : online ? "" : "نقشهٔ زمینه در دسترس نیست. شبکهٔ مترو نمایش داده می‌شود.";
+      attribution.hidden = !ready;
+      tileAttribution.hidden = !online;
+      status.textContent = loading ? "در حال بارگیری نقشه زمینه…"
+        : online ? "" : "نقشه زمینه در دسترس نیست. شبکه مترو نمایش داده می‌شود.";
       status.hidden = !status.textContent;
     },
   }).then(map => {
@@ -44,7 +44,7 @@ export function setupRouteMap(stations, colors) {
     approximateKey.hidden = !map.hasApproximateTracks;
   }).catch(error => {
     console.warn(error);
-    status.textContent = "نقشهٔ جغرافیایی در دسترس نیست.";
+    status.textContent = "نقشه جغرافیایی در دسترس نیست.";
     status.hidden = false;
     geographicViewport.hidden = true;
   });
@@ -57,7 +57,7 @@ export function setupRouteMap(stations, colors) {
       const end = legs.at(-1).stops.at(-1);
       summary.textContent = `${labels[key]} از ${stations[start]} تا ${stations[end]}`;
     } else {
-      summary.textContent = "شبکهٔ مترو";
+      summary.textContent = "شبکه مترو";
     }
 
     geographic?.render();

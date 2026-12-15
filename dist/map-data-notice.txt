@@ -36,3 +36,27 @@ connected OpenStreetMap rail geometry, with local alignment at station markers.
 Online basemap: OpenFreeMap and OpenMapTiles, using OpenStreetMap data.
 https://openfreemap.org/
 https://openmaptiles.org/
+
+Pedestrian routing page
+-----------------------
+Data file: metro-entrances.json (Open Database License 1.0).
+Contains subway-entrance nodes from © OpenStreetMap contributors, based on the
+Geofabrik Iran extract with replication timestamp 2026-12-07T21:21:35Z:
+https://download.geofabrik.de/asia/iran.html
+Entrances are joined through named OpenStreetMap stop areas to the station
+identifiers in metro-network.geojson. Entrances explicitly marked closed are
+excluded. The result uses the same station identifiers as the timetable.
+
+Pedestrian routing graph: walking-network.bin (gzip-compressed, ODbL 1.0).
+Derived from © OpenStreetMap contributors via the Geofabrik Iran extract
+with replication timestamp 2026-12-14T21:21:21Z.
+The browser downloads the graph from this site and computes pedestrian routes
+locally. The graph contains mapped connections and pedestrian access tags.
+https://www.openstreetmap.org/copyright
+https://download.geofabrik.de/asia/iran/
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Address search and reverse address lookup use the public Photon service
+powered by OpenStreetMap data. The browser sends search text when the user types
+an address and sends the selected point when looking up its address.
+https://github.com/komoot/photon

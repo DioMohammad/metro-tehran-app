@@ -10,7 +10,6 @@ const results = document.querySelector("#results");
 const grid = document.querySelector("#route-grid");
 const resultPicker = document.querySelector("#result-route-choice");
 const message = document.querySelector("#form-message");
-const timeLabel = document.querySelector("#current-time");
 const departureToggle = document.querySelector("#departure-toggle");
 const departureFields = document.querySelector("#departure-fields");
 const departureSummary = document.querySelector("#departure-summary");
@@ -40,8 +39,8 @@ function tehranNow() {
   };
 }
 
-function travelSettings(now = tehranNow()) {
-  if (departureFields.disabled) return now;
+function travelSettings() {
+  if (departureFields.disabled) return tehranNow();
   const day = departureDays.find(input => input.checked);
   return {
     weekday: Number(day.value),
@@ -56,8 +55,8 @@ function travelTimeLabel({ seconds, dayLabel, arriveBy }) {
   return `${mode} ${timeText(seconds)} · ${dayLabel}`;
 }
 
-function updateTravelSummary(now) {
-  const settings = travelSettings(now);
+function updateTravelSummary() {
+  const settings = travelSettings();
   if (!settings.dayLabel) {
     departureSummary.textContent =
       `حرکت از همین حالا · ${weekdayNames[settings.weekday]}، ${timeText(settings.seconds)} به وقت تهران`;
@@ -219,11 +218,9 @@ function drawRailArt() {
   new ResizeObserver(redraw).observe(canvas);
 }
 
-function startClock() {
+function startTravelSummary() {
   const update = () => {
-    const now = tehranNow();
-    timeLabel.textContent = `${timeText(now.seconds)} به وقت تهران`;
-    if (departureFields.disabled) updateTravelSummary(now);
+    if (departureFields.disabled) updateTravelSummary();
   };
   update();
   setInterval(update, 1000 * 15);
@@ -481,5 +478,5 @@ async function startPlanner() {
 }
 
 drawRailArt();
-startClock();
+startTravelSummary();
 startPlanner();

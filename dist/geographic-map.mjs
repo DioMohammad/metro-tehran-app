@@ -11,7 +11,7 @@ const palettes = {
 const currentTheme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 const overviewOptions = { padding: 28 };
 // Regional frame from the west of Saveh to the east of Varamin and north of Nazarabad.
-const regionBounds = [[50.20, 34.88], [51.95, 36.14]];
+export const regionBounds = [[50.50, 35.20], [52.00, 36.20]];
 const worldSizeAtZoomZero = 512;
 const lineLayout = { "line-cap": "round", "line-join": "round" };
 const collection = (features = []) => ({ type: "FeatureCollection", features });
@@ -136,10 +136,10 @@ const blankStyle = color => ({
   layers: [{ id: "background", type: "background", paint: { "background-color": color } }],
 });
 
-export async function setupGeographicMap({ container, state, colors, onStatus }) {
+export async function setupGeographicMap({ container, state, colors, onStatus, overlay, networkData }) {
   const gl = globalThis.maplibregl;
   if (!gl) throw new Error("MapLibre did not load");
-  const network = geographicNetwork(await requestJson("./metro-network.geojson"), colors);
+  const network = geographicNetwork(networkData ?? await requestJson("./metro-network.geojson"), colors);
   const baseStyles = new Map();
   let theme = currentTheme();
   if (gl.getRTLTextPluginStatus() === "unavailable") {
@@ -159,10 +159,12 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
         ...base.sources,
         "metro-network": { type: "geojson", data: network.data },
         "metro-route": { type: "geojson", data: network.select(route).data },
+        ...(overlay && { "journey-overlay": { type: "geojson", data: overlay.data() } }),
       },
       layers: [
         ...base.layers.filter(layer => !layer.id.startsWith("railway")),
         ...layers(theme, Boolean(route), Boolean(background?.glyphs)),
+        ...(overlay ? overlay.layers(theme) : []),
       ],
     };
   }
@@ -174,7 +176,7 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
     dragRotate: false, pitchWithRotate: false, touchPitch: false, scrollZoom: true,
   });
   map.touchZoomRotate.disableRotation();
-  map.getCanvas().setAttribute("aria-label", "نقشهٔ جغرافیایی متروی تهران و البرز");
+  map.getCanvas().setAttribute("aria-label", "نقشه جغرافیایی متروی تهران و البرز");
   let overview;
   let markers = [];
   let online = false;
@@ -226,6 +228,8 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
     const route = state.route;
     const { data, markers: routeMarkers } = network.select(route);
     map.getSource("metro-route").setData(data);
+    const overlayData = overlay?.data();
+    if (overlayData) map.getSource("journey-overlay").setData(overlayData);
     map.setPaintProperty("metro-network-tracks", "line-opacity", route ? .28 : .83);
     map.setPaintProperty("metro-network-approximate", "line-opacity", route ? .28 : .83);
     map.setPaintProperty("metro-network-stations", "circle-opacity", route ? .55 : 1);
@@ -242,14 +246,13 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
       return new gl.Marker({ element }).setLngLat(station.geometry.coordinates).addTo(map);
     });
     if (fit) {
-      if (route) {
+      if (route || overlayData?.features.length) {
         const extent = new gl.LngLatBounds();
-        for (const { geometry } of data.features) {
-          if (geometry.type === "LineString") {
-            for (const coordinate of geometry.coordinates) extent.extend(coordinate);
-          }
+        for (const { geometry } of [...data.features, ...(overlayData?.features ?? [])]) {
+          const coordinates = geometry.type === "Point" ? [geometry.coordinates] : geometry.coordinates;
+          for (const coordinate of coordinates) extent.extend(coordinate);
         }
-        map.fitBounds(extent, { padding: 55, maxZoom: 14, duration: 0 });
+        map.fitBounds(extent, { padding: overlay?.padding() ?? 55, maxZoom: 14, duration: 0 });
       } else {
         reset();
       }
@@ -307,10 +310,11 @@ export async function setupGeographicMap({ container, state, colors, onStatus })
   loadBasemap();
 
   return {
+    map,
     hasApproximateTracks: network.data.features.some(feature => feature.properties.geometrySource === "approximate"),
-    render() {
-      pending = true;
-      redraw(true);
+    render(fit = true) {
+      pending = fit;
+      redraw(fit);
     },
     reset,
   };

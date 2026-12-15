@@ -1,17 +1,11 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <!-- Google tag -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NMFQ3QGB"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eef3f6">
   <script src="./theme.js"></script>
+  <script defer src="./navigation.js"></script>
   <meta name="description" content="مسیرهای متروی تهران را بر اساس زمان سفر، تعداد تعویض خط و تعداد توقف مقایسه کنید.">
   <title>مسیریاب متروی تهران</title>
   <link rel="preload" href="./fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,17 +15,23 @@
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <div class="shell">
-    <header class="masthead">
-      <div class="brand">
+  <header class="site-header">
+    <div class="shell masthead">
+      <button class="menu-toggle" type="button" aria-label="منوی اصلی" aria-controls="masthead-menu" aria-expanded="false" hidden>
+        <span aria-hidden="true"></span>
+      </button>
+      <a class="brand" href="./index.html">
         <span class="brand-mark" aria-hidden="true"><i></i></span>
         <span>متروی تهران</span>
+      </a>
+      <div class="masthead-menu" id="masthead-menu">
+        <nav class="site-nav" aria-label="صفحه‌های برنامه">
+          <a href="./index.html" aria-current="page">خانه</a>
+          <a href="./journey-map.html">مسیریابی روی نقشه</a>
+          <a href="./about.html">درباره پروژه</a>
+        </nav>
       </div>
       <div class="masthead-controls">
-        <div class="time-context">
-          <span class="clock" aria-hidden="true"></span>
-          <span id="current-time">به وقت تهران</span>
-        </div>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="تم تاریک" aria-pressed="false" hidden>
           <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -44,7 +44,9 @@
           </svg>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
+  <div class="shell home-content">
 
     <main>
       <section class="hero" aria-labelledby="page-title">
@@ -144,25 +146,23 @@
 
       <section class="map-panel" id="route-map" aria-labelledby="map-title">
         <div class="map-header">
-          <h2 id="map-title">نقشهٔ متروی تهران و البرز</h2>
+          <h2 id="map-title">نقشه متروی تهران و البرز</h2>
           <button type="button" class="map-overview" id="map-overview" aria-controls="map-geographic" disabled>نمای کلی</button>
         </div>
         <div class="map-tools">
-          <p id="map-summary" role="status">شبکهٔ مترو</p>
+          <p id="map-summary" role="status">شبکه مترو</p>
         </div>
-        <p id="map-geographic-status" class="map-load-status" role="status">در حال بارگیری نقشهٔ جغرافیایی…</p>
-        <div id="map-geographic" class="geo-map" dir="ltr" role="region" aria-label="نقشهٔ جغرافیایی متروی تهران و البرز"></div>
+        <p id="map-geographic-status" class="map-load-status" role="status">در حال بارگیری نقشه جغرافیایی…</p>
+        <div id="map-geographic" class="geo-map" dir="ltr" role="region" aria-label="نقشه جغرافیایی متروی تهران و البرز"></div>
         <ul class="map-legend" aria-label="راهنمای نشانگرهای مسیر">
           <li><span class="map-key map-start" aria-hidden="true"></span> مبدا</li>
           <li><span class="map-key map-transfer" aria-hidden="true"></span> تعویض قطار</li>
           <li><span class="map-key map-end" aria-hidden="true"></span> مقصد</li>
-          <li id="map-approximate-key" hidden><span class="map-approximate-line" aria-hidden="true"></span> قطعهٔ تقریبی</li>
+          <li id="map-approximate-key" hidden><span class="map-approximate-line" aria-hidden="true"></span> قطعه تقریبی</li>
         </ul>
         <div class="map-data">
           <ul id="map-lines" class="map-legend" aria-label="راهنمای رنگ خطوط"></ul>
-          <div class="map-credits">
-            <span id="map-basemap-credit" hidden><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · </span><a id="map-osm-credit" href="https://www.openstreetmap.org/copyright" hidden>© مشارکت‌کنندگان OpenStreetMap</a>
-          </div>
+          <p id="map-attribution" class="map-attribution" dir="ltr" hidden><span id="map-tiles-attribution" hidden>© OpenMapTiles · </span>© OpenStreetMap</p>
         </div>
       </section>
       <noscript><p class="form-message">برای محاسبه مسیر، جاوااسکریپت مرورگر را فعال کنید.</p></noscript>
@@ -170,9 +170,6 @@
 
     <footer>
       <p>زمان‌ها بر اساس جدول حرکت و ۵ دقیقه برای هر جابه‌جایی بین قطارها برآورد می‌شوند.</p>
-      <ul class="project-credits">
-        <li>پروژه‌ای از <a href="https://t.me/kavosh_gar">کاوشگر</a></li>
-      </ul>
     </footer>
   </div>
 </body>

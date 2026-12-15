@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef3f6">
+  <title>مسیریابی روی نقشه | متروی تهران</title>
+  <script src="./theme.js"></script>
+  <script defer src="./navigation.js"></script>
+  <link rel="preload" href="./fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./journey-map.css">
+  <script defer src="./vendor/maplibre/maplibre-gl.js"></script>
+  <script type="module" src="./journey-map.mjs"></script>
+</head>
+<body class="journey-page">
+  <header class="site-header">
+    <div class="shell masthead">
+      <button class="menu-toggle" type="button" aria-label="منوی اصلی" aria-controls="masthead-menu" aria-expanded="false" hidden>
+        <span aria-hidden="true"></span>
+      </button>
+      <a class="brand" href="./index.html">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span>متروی تهران</span>
+      </a>
+      <div class="masthead-menu" id="masthead-menu">
+        <nav class="site-nav" aria-label="صفحه‌های برنامه">
+          <a href="./index.html">خانه</a>
+          <a href="./journey-map.html" aria-current="page">مسیریابی روی نقشه</a>
+          <a href="./about.html">درباره پروژه</a>
+        </nav>
+      </div>
+      <div class="masthead-controls">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="تم تاریک" aria-pressed="false" hidden>
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="journey-screen">
+    <div class="journey-map-area">
+      <div id="journey-map" class="journey-viewport"></div>
+      <div class="journey-map-credits" dir="ltr">
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+        <a id="basemap-tiles-credit" href="https://openmaptiles.org/" hidden>© OpenMapTiles</a>
+      </div>
+    </div>
+
+    <div class="journey-sidebar">
+      <section class="journey-panel" aria-label="مسیریابی روی نقشه">
+        <button type="button" class="journey-panel-toggle" id="journey-panel-toggle"
+          aria-expanded="true" aria-controls="journey-panel-content" aria-label="جمع کردن باکس مسیریابی" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+        <div class="journey-panel-content" id="journey-panel-content">
+          <form id="journey-controls">
+            <div class="journey-points" role="group" aria-label="مبدأ و مقصد سفر">
+              <div class="journey-point" id="origin-field">
+                <label class="journey-point-box">
+                  <span class="journey-dot origin" aria-hidden="true"></span>
+                  <input id="origin-address" type="search" role="combobox" aria-label="مبدأ"
+                    aria-autocomplete="list" aria-expanded="false" aria-controls="origin-suggestions"
+                    placeholder="مبدأ" autocomplete="off" disabled>
+                </label>
+                <p class="journey-address-status" role="status"></p>
+                <ul id="origin-suggestions" class="journey-address-results" role="listbox" aria-label="پیشنهادهای مبدأ" hidden></ul>
+              </div>
+              <div class="journey-point" id="destination-field">
+                <label class="journey-point-box">
+                  <span class="journey-dot destination" aria-hidden="true"></span>
+                  <input id="destination-address" type="search" role="combobox" aria-label="مقصد"
+                    aria-autocomplete="list" aria-expanded="false" aria-controls="destination-suggestions"
+                    placeholder="مقصد" autocomplete="off" disabled>
+                </label>
+                <p class="journey-address-status" role="status"></p>
+                <ul id="destination-suggestions" class="journey-address-results" role="listbox" aria-label="پیشنهادهای مقصد" hidden></ul>
+              </div>
+              <button id="swap-points" class="swap-stations journey-swap" type="button" aria-label="جابه‌جایی مبدأ و مقصد" disabled>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>
+                </svg>
+              </button>
+            </div>
+            <details id="departure-options" class="journey-departure">
+              <summary>زمان سفر</summary>
+              <div class="journey-departure-fields">
+                <div class="journey-departure-field">
+                  <label for="journey-day">روز</label>
+                  <select id="journey-day" disabled>
+                    <option value="6">شنبه تا چهارشنبه</option>
+                    <option value="4">پنجشنبه</option>
+                    <option value="5">جمعه</option>
+                  </select>
+                </div>
+                <div class="journey-departure-field">
+                  <span id="journey-clock-label">ساعت به وقت تهران</span>
+                  <div class="journey-clock" role="group" aria-labelledby="journey-clock-label" dir="ltr">
+                    <input id="journey-hour" type="number" inputmode="numeric" min="0" max="23" aria-label="ساعت" required disabled>
+                    <span aria-hidden="true">:</span>
+                    <input id="journey-minute" type="number" inputmode="numeric" min="0" max="59" aria-label="دقیقه" required disabled>
+                  </div>
+                </div>
+              </div>
+              <button id="departure-now" class="journey-button" type="button" disabled>حرکت از همین حالا</button>
+            </details>
+            <div class="journey-actions">
+              <button id="plan-journey" class="journey-button journey-submit" type="submit" disabled>پیدا کردن مسیر</button>
+              <button id="reset-points" class="journey-button" type="button" disabled>پاک‌کردن نقاط</button>
+            </div>
+          </form>
+
+          <p id="journey-status" class="journey-status" role="status" aria-live="polite">در حال آماده‌سازی نقشه…</p>
+          <p id="basemap-status" class="journey-notice" role="status" hidden></p>
+
+          <section id="journey-result" class="journey-result" aria-labelledby="result-time" hidden>
+            <div class="journey-result-heading">
+              <strong id="result-time"></strong>
+              <span id="result-arrival"></span>
+            </div>
+            <details id="journey-details">
+              <summary>شرح سفر</summary>
+              <ol id="journey-legs"></ol>
+              <p id="journey-assumptions" class="journey-notice"></p>
+            </details>
+          </section>
+        </div>
+      </section>
+      <button id="use-position" class="journey-button journey-location" type="button"
+        aria-label="موقعیت من" title="موقعیت من" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="7"/>
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+          <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+</body>
+</html>
