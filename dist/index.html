@@ -15,8 +15,9 @@
   <meta name="theme-color" content="#eef3f6">
   <script src="./theme.js"></script>
   <script defer src="./navigation.js"></script>
-  <meta name="description" content="مسیرهای متروی تهران را بر اساس زمان سفر، تعداد تعویض خط و تعداد توقف مقایسه کنید.">
-  <title>مسیریاب متروی تهران</title>
+  <meta name="description" content="مسیر مترو در تهران و خط تهران–کرج را پیدا کنید. مبدأ و مقصد را انتخاب کنید و سریع‌ترین مسیر، کمترین تعویض خط و کمترین توقف را مقایسه کنید.">
+  <title>مسیریاب مترو تهران و البرز | نقشه و زمان سفر</title>
+  <link rel="canonical" href="https://diomohammad.github.io/metro-tehran-app/">
   <link rel="preload" href="./fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="./styles.css">
@@ -33,13 +34,13 @@
       <button class="menu-toggle" type="button" aria-label="منوی اصلی" aria-controls="masthead-menu" aria-expanded="false" hidden>
         <span aria-hidden="true"></span>
       </button>
-      <a class="brand" href="./index.html">
+      <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true"><i></i></span>
         <span>متروی تهران</span>
       </a>
       <div class="masthead-menu" id="masthead-menu">
         <nav class="site-nav" aria-label="صفحه‌های برنامه">
-          <a href="./index.html" aria-current="page">خانه</a>
+          <a href="./" aria-current="page">خانه</a>
           <a href="./journey-map.html">مسیریابی روی نقشه</a>
           <a href="./about.html">درباره پروژه</a>
         </nav>
@@ -65,8 +66,9 @@
       <section class="hero" aria-labelledby="page-title">
         <canvas id="rail-art" width="510" height="270" aria-hidden="true"></canvas>
         <div class="hero-copy">
-          <h1 id="page-title">مسیرت را با مترو<br>پیدا کن</h1>
-          <p>مسیرها را بر اساس زمان سفر، تعداد تعویض خط و تعداد توقف مقایسه کن.</p>
+          <h1 id="page-title">مسیریاب مترو<br>
+            تهران و البرز</h1>
+          <p>مبدأ و مقصد رو انتخاب کن و سریع‌ترین مسیر، کمترین تعویض خط و کمترین توقف رو مقایسه کن.</p>
         </div>
       </section>
 
@@ -183,6 +185,8 @@
 
     <footer>
       <p>زمان‌ها بر اساس جدول حرکت و ۵ دقیقه برای هر جابه‌جایی بین قطارها برآورد می‌شوند.</p>
+      <p>اسم ایستگاه رو نمی‌دونی؟ در <a href="./journey-map.html">مسیریابی مترو با آدرس</a>، نشانی رو وارد کن و مسیر پیاده تا ایستگاه پیشنهادی رو ببین.</p>
+      <p>برای سفر بین دو شهر، <a href="./line-5-tehran-karaj.html">راهنمای مترو تهران به کرج و ایستگاه‌های خط ۵</a> رو ببین.</p>
     </footer>
   </div>
 </body>

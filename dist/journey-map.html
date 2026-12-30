@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eef3f6">
-  <title>مسیریابی روی نقشه | متروی تهران</title>
+  <title>مسیریابی مترو تهران با آدرس | نقشه و مسیر پیاده</title>
+  <meta name="description" content="مبدأ و مقصد را با نشانی، نام مکان یا انتخاب روی نقشه مشخص کنید. ایستگاه‌های پیشنهادی، مسیر پیاده و زمان تقریبی سفر با مترو را ببینید.">
+  <link rel="canonical" href="https://diomohammad.github.io/metro-tehran-app/journey-map.html">
   <script src="./theme.js"></script>
   <script defer src="./navigation.js"></script>
   <link rel="preload" href="./fonts/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,13 +22,13 @@
       <button class="menu-toggle" type="button" aria-label="منوی اصلی" aria-controls="masthead-menu" aria-expanded="false" hidden>
         <span aria-hidden="true"></span>
       </button>
-      <a class="brand" href="./index.html">
+      <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true"><i></i></span>
         <span>متروی تهران</span>
       </a>
       <div class="masthead-menu" id="masthead-menu">
         <nav class="site-nav" aria-label="صفحه‌های برنامه">
-          <a href="./index.html">خانه</a>
+          <a href="./">خانه</a>
           <a href="./journey-map.html" aria-current="page">مسیریابی روی نقشه</a>
           <a href="./about.html">درباره پروژه</a>
         </nav>
@@ -56,7 +58,7 @@
     </div>
 
     <div class="journey-sidebar">
-      <section class="journey-panel" aria-label="مسیریابی روی نقشه">
+      <section class="journey-panel" aria-labelledby="journey-title">
         <button type="button" class="journey-panel-toggle" id="journey-panel-toggle"
           aria-expanded="true" aria-controls="journey-panel-content" aria-label="جمع کردن باکس مسیریابی" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -65,6 +67,7 @@
           </svg>
         </button>
         <div class="journey-panel-content" id="journey-panel-content">
+          <h1 class="journey-title" id="journey-title">مسیریابی مترو با آدرس</h1>
           <form id="journey-controls">
             <div class="journey-points" role="group" aria-label="مبدأ و مقصد سفر">
               <div class="journey-point" id="origin-field">
